@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FX Desk — Currency Exchange</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#07050f;--bg2:#0e0b1a;--bg3:#150f28;--border:#2a1f4a;--border2:#4a3580;--text:#ede8ff;--muted:#7b6fa8;--accent:#c084fc;--accent2:#e879f9;--warn:#fbbf24;--danger:#f87171;--green:#a78bfa;--red:#f87171;--font-head:'Syne',sans-serif;--font-body:'Inter',sans-serif;--font-mono:'IBM Plex Mono',monospace;--r:10px;--r-lg:16px;--glow:0 0 24px rgba(192,132,252,0.18)}
+body.light{--bg:#f5f0ff;--bg2:#ffffff;--bg3:#ede8ff;--border:#d8c8ff;--border2:#b89aff;--text:#1a0a3c;--muted:#7b6fa8;--accent:#7c3aed;--accent2:#a21caf;--warn:#b45309;--danger:#dc2626;--green:#6d28d9;--red:#dc2626}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s;background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(139,92,246,0.15),transparent)}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 32px;background:rgba(14,11,26,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.logo{font-family:var(--font-head);font-size:1.5rem;font-weight:800;letter-spacing:-.03em}
+.logo span{color:var(--accent)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.pulse-badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:.72rem;background:rgba(192,132,252,.12);border:1px solid rgba(192,132,252,.35);border-radius:20px;padding:4px 10px;color:var(--accent)}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1.5s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.theme-btn{width:36px;height:36px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.theme-btn:hover{border-color:var(--accent)}
+.ticker-bar{background:var(--bg3);border-bottom:1px solid var(--border);padding:8px 32px;overflow:hidden;white-space:nowrap}
+.ticker-inner{display:inline-flex;gap:32px;animation:scroll-ticker 28s linear infinite}
+.ticker-item{font-family:var(--font-mono);font-size:.8rem;display:inline-flex;align-items:center;gap:6px}
+.ticker-pair{color:var(--muted)}
+.tick-up{color:var(--green)}
+.tick-down{color:var(--red)}
+@keyframes scroll-ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.main{display:grid;grid-template-columns:1fr 370px;gap:24px;padding:24px 32px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px 24px;box-shadow:var(--glow)}
+.card-title{font-family:var(--font-head);font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;box-shadow:0 2px 12px rgba(139,92,246,0.1)}
+.stat-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.stat-value{font-family:var(--font-head);font-size:1.4rem;font-weight:700}
+.positive{color:var(--green)}
+.negative{color:var(--red)}
+.converter{margin-bottom:24px}
+.conv-row{display:grid;grid-template-columns:1fr 130px;gap:10px;margin-bottom:10px}
+.field-label{font-size:.72rem;color:var(--muted);margin-bottom:5px;letter-spacing:.05em;text-transform:uppercase}
+input[type=number],select{width:100%;padding:12px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-family:var(--font-mono);font-size:1rem;outline:none;transition:border-color .2s;-webkit-appearance:none;appearance:none}
+input[type=number]:focus,select:focus{border-color:var(--accent)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7291' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;cursor:pointer}
+.swap-row{display:flex;justify-content:center;margin:4px 0}
+.swap-btn{width:38px;height:38px;background:var(--bg3);border:1px solid var(--border);border-radius:50%;color:var(--muted);cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.swap-btn:hover{border-color:var(--accent);color:var(--accent);transform:rotate(180deg)}
+.result-box{background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
+.result-amount{font-family:var(--font-head);font-size:2rem;font-weight:700;color:var(--accent);letter-spacing:-.02em}
+.result-meta{font-size:.8rem;color:var(--muted);margin-top:4px;font-family:var(--font-mono)}
+.fee-alert{background:rgba(255,179,71,.12);border:1px solid var(--warn);border-radius:var(--r);padding:10px 14px;font-size:.82rem;color:var(--warn);margin-bottom:12px;display:none;align-items:center;gap:8px}
+.fee-alert.show{display:flex}
+.btn{padding:12px 20px;border-radius:var(--r);border:none;cursor:pointer;font-family:var(--font-head);font-weight:600;font-size:.9rem;letter-spacing:.02em;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,#7c3aed,#c084fc);color:#fff;width:100%;box-shadow:0 4px 20px rgba(124,58,237,0.4)}
+.btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text)}
+.btn-outline:hover{border-color:var(--accent2);color:var(--accent2)}
+.btn-danger{background:transparent;border:1px solid var(--danger);color:var(--danger)}
+.btn-danger:hover{background:rgba(255,95,109,.1)}
+.btn-sm{padding:7px 14px;font-size:.78rem}
+.rates-table{width:100%;border-collapse:collapse}
+.rates-table th{font-family:var(--font-head);font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)}
+.rates-table td{padding:10px;font-family:var(--font-mono);font-size:.85rem;border-bottom:1px solid var(--border)}
+.rates-table tr:last-child td{border-bottom:none}
+.rates-table tr:hover td{background:var(--bg3)}
+.pair-label{font-weight:500;color:var(--text)}
+.flash{animation:flash-row .5s ease}
+@keyframes flash-row{0%,100%{background:transparent}50%{background:rgba(192,132,252,.15)}}
+.sidebar{display:flex;flex-direction:column;gap:20px}
+.tx-list{display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto}
+.tx-list::-webkit-scrollbar{width:4px}
+.tx-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.tx-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px;animation:slide-in .3s ease}
+@keyframes slide-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.tx-pair{font-family:var(--font-head);font-weight:700;font-size:.95rem}
+.tx-time{font-family:var(--font-mono);font-size:.7rem;color:var(--muted)}
+.tx-amount{font-family:var(--font-mono);font-size:.88rem;text-align:right}
+.tx-fee{font-size:.72rem;color:var(--muted);text-align:right}
+.tx-fee.high-fee{color:var(--warn)}
+.empty-state{text-align:center;padding:32px 16px;color:var(--muted);font-size:.85rem}
+@media(max-width:900px){.main{grid-template-columns:1fr;padding:16px}.topbar,.ticker-bar{padding:12px 16px}}
+@media(max-width:540px){.stats-row{grid-template-columns:1fr 1fr}.conv-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="logo">FX<span>Desk</span></div>
+  <div class="topbar-right">
+    <div class="pulse-badge"><span class="pulse-dot"></span>LIVE RATES</div>
+    <button class="theme-btn" id="themeBtn">🌙</button>
+  </div>
+</nav>
+
+<div class="ticker-bar"><div class="ticker-inner" id="tickerInner"></div></div>
+
+<div class="main">
+  <div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Total Converted</div><div class="stat-value" id="statCount">0</div></div>
+      <div class="stat-card"><div class="stat-label">Fees Paid (USD)</div><div class="stat-value negative" id="statFees">0.00</div></div>
+      <div class="stat-card"><div class="stat-label">P&amp;L (USD)</div><div class="stat-value" id="statPnl">0.00</div></div>
+    </div>
+
+    <div class="card converter">
+      <div class="card-title">Currency Converter</div>
+      <div class="conv-row">
+        <div><div class="field-label">Amount</div><input type="number" id="amountInput" value="100" min="0.01" step="0.01" placeholder="0.00"/></div>
+        <div><div class="field-label">From</div><select id="fromSelect"></select></div>
+      </div>
+      <div class="swap-row"><button class="swap-btn" id="swapBtn">⇅</button></div>
+      <div class="conv-row" style="margin-bottom:16px">
+        <div>
+          <div class="field-label">You Receive</div>
+          <div class="result-box">
+            <div class="result-amount" id="resultAmount">0.00 EUR</div>
+            <div class="result-meta" id="resultMeta">Enter an amount above</div>
+          </div>
+        </div>
+        <div><div class="field-label">To</div><select id="toSelect"></select></div>
+      </div>
+      <div class="fee-alert" id="feeAlert">⚠ High fee alert</div>
+      <button class="btn btn-primary" id="convertBtn">Execute Conversion →</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div class="card-title" style="margin-bottom:0">Live Exchange Rates (Base: USD)</div>
+        <button class="btn btn-outline btn-sm" id="fluctuateBtn">⚡ Market Fluctuation</button>
+      </div>
+      <table class="rates-table">
+        <thead><tr><th>Pair</th><th>Rate</th><th>Change</th><th>24h High</th><th>24h Low</th></tr></thead>
+        <tbody id="ratesBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="card" style="flex:1">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div class="card-title" style="margin-bottom:0">Transaction History</div>
+        <button class="btn btn-danger btn-sm" id="resetBtn" style="display:none">Reset</button>
+      </div>
+      <div id="txContainer"><div class="empty-state"><div style="font-size:2rem;margin-bottom:8px">📊</div>No transactions yet.<br>Make your first conversion!</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">How This Works</div>
+      <div style="font-size:.82rem;color:var(--muted);line-height:1.7;display:flex;flex-direction:column;gap:8px">
+        <p>🔄 <strong style="color:var(--text)">Dynamic fees</strong> of 0.5–2% applied per transaction.</p>
+        <p>📈 <strong style="color:var(--text)">Market fluctuation</strong> shifts rates by ±5% randomly.</p>
+        <p>💾 <strong style="color:var(--text)">History persists</strong> via LocalStorage.</p>
+        <p>⚠ <strong style="color:var(--warn)">Fee alerts</strong> trigger above 1.5%.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CURRENCIES   = ['USD','EUR','GBP','JPY','CAD'];
+const BASE_RATES   = {USD:1,EUR:0.9215,GBP:0.7891,JPY:149.72,CAD:1.3641};
+const rates        = Object.assign({},BASE_RATES);
+const origRates    = Object.assign({},BASE_RATES);
+let fee            = randFee();
+let transactions   = JSON.parse(localStorage.getItem('fxdesk_txns')||'[]');
+let lightMode      = false;
+
+function randFee(){ return Math.random()*0.015+0.005; }
+function $(id){ return document.getElementById(id); }
+
+// Build selects
+['fromSelect','toSelect'].forEach(id => {
+  CURRENCIES.forEach(c => $( id).insertAdjacentHTML('beforeend',`<option value="${c}">${c}</option>`));
+});
+$('fromSelect').value='USD'; $('toSelect').value='EUR';
+
+// Ticker
+function buildTicker(){
+  const pairs=['EUR/USD','GBP/USD','USD/JPY','USD/CAD','EUR/GBP','GBP/JPY'];
+  const all=[...pairs,...pairs];
+  $('tickerInner').innerHTML=all.map(p=>{
+    const [a,b]=p.split('/');
+    const r=(rates[a]/rates[b]).toFixed(4);
+    const chg=((rates[a]/rates[b]-origRates[a]/origRates[b])/(origRates[a]/origRates[b])*100);
+    const cls=chg>=0?'tick-up':'tick-down';
+    return `<span class="ticker-item"><span class="ticker-pair">${p}</span><span>${r}</span><span class="${cls}">${chg>=0?'▲':'▼'} ${Math.abs(chg).toFixed(2)}%</span></span>`;
+  }).join('');
+}
+
+// Rates table
+function buildTable(){
+  const pairs=['EUR/USD','GBP/USD','JPY/USD','CAD/USD'];
+  $('ratesBody').innerHTML=pairs.map(p=>{
+    const [a,b]=p.split('/');
+    const r=rates[a]/rates[b];
+    const base=origRates[a]/origRates[b];
+    const chg=((r-base)/base*100);
+    const cls=chg>=0?'tick-up':'tick-down';
+    return `<tr><td class="pair-label">${p}</td><td>${r.toFixed(4)}</td><td><span class="${cls}">${chg>=0?'+':''}${chg.toFixed(2)}%</span></td><td>${(r*1.012).toFixed(4)}</td><td>${(r*0.988).toFixed(4)}</td></tr>`;
+  }).join('');
+}
+
+// Update result display
+function updateResult(){
+  const amt=parseFloat($('amountInput').value)||0;
+  const from=$('fromSelect').value, to=$('toSelect').value;
+  const rate=rates[to]/rates[from];
+  const raw=amt*rate;
+  const feeAmt=raw*fee;
+  const final=raw-feeAmt;
+  const feeUSD=feeAmt/rates[to];
+  $('resultAmount').textContent=`${final.toFixed(2)} ${to}`;
+  $('resultMeta').textContent=`Rate: 1 ${from} = ${rate.toFixed(4)} ${to}  ·  Fee: ${(fee*100).toFixed(2)}% ($${feeUSD.toFixed(3)} USD)`;
+  const al=$('feeAlert');
+  al.textContent=`⚠ High fee alert — this transaction carries a ${(fee*100).toFixed(2)}% service fee`;
+  al.classList.toggle('show',fee>0.015);
+}
+
+// Render history
+function renderHistory(){
+  const rb=$('resetBtn');
+  if(!transactions.length){
+    $('txContainer').innerHTML=`<div class="empty-state"><div style="font-size:2rem;margin-bottom:8px">📊</div>No transactions yet.<br>Make your first conversion!</div>`;
+    rb.style.display='none'; return;
+  }
+  rb.style.display='';
+  const items=[...transactions].reverse().map(t=>`
+    <div class="tx-item">
+      <div><div class="tx-pair">${t.from} → ${t.to}</div><div class="tx-time">${t.time}</div></div>
+      <div><div class="tx-amount">${t.fromAmt} → ${t.toAmt}</div><div class="tx-fee${t.feeRate>1.5?' high-fee':''}">Fee: ${t.feeRate.toFixed(2)}% (${t.feeUSD})</div></div>
+    </div>`).join('');
+  $('txContainer').innerHTML=`<div class="tx-list">${items}</div>`;
+}
+
+// Update stats
+function updateStats(){
+  $('statCount').textContent=transactions.length;
+  const totalFees=transactions.reduce((s,t)=>s+parseFloat(t.feeUSD.replace(/[^0-9.-]/g,'')),0);
+  $('statFees').textContent=totalFees.toFixed(2);
+  const pnl=transactions.reduce((s,t)=>{
+    const cur=rates[t.to]/rates[t.from];
+    return s+(cur-t.rate)*t.rawAmt;
+  },0);
+  const el=$('statPnl');
+  el.textContent=(pnl>=0?'+':'')+pnl.toFixed(2);
+  el.className='stat-value '+(pnl>=0?'positive':'negative');
+}
+
+// Events
+$('amountInput').addEventListener('input',updateResult);
+$('fromSelect').addEventListener('change',()=>{fee=randFee();updateResult();});
+$('toSelect').addEventListener('change',()=>{fee=randFee();updateResult();});
+
+$('swapBtn').addEventListener('click',()=>{
+  const tmp=$('fromSelect').value;
+  $('fromSelect').value=$('toSelect').value;
+  $('toSelect').value=tmp;
+  fee=randFee(); updateResult();
+});
+
+$('convertBtn').addEventListener('click',()=>{
+  const amt=parseFloat($('amountInput').value);
+  if(!amt||amt<=0)return;
+  const from=$('fromSelect').value,to=$('toSelect').value;
+  const rate=rates[to]/rates[from];
+  const raw=amt*rate, feeAmt=raw*fee, final=raw-feeAmt;
+  const feeUSD=feeAmt/rates[to];
+  const now=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  transactions.push({id:Date.now(),from,to,fromAmt:`${amt.toFixed(2)} ${from}`,toAmt:`${final.toFixed(2)} ${to}`,feeRate:fee*100,feeUSD:`$${feeUSD.toFixed(3)}`,rate,rawAmt:amt,time:now});
+  localStorage.setItem('fxdesk_txns',JSON.stringify(transactions));
+  fee=randFee(); updateResult(); renderHistory(); updateStats();
+});
+
+$('fluctuateBtn').addEventListener('click',()=>{
+  CURRENCIES.forEach(c=>{
+    if(c==='USD')return;
+    rates[c]=parseFloat((rates[c]*(1+(Math.random()*.1)-.05)).toFixed(4));
+  });
+  buildTable(); buildTicker(); updateResult(); updateStats();
+  document.querySelectorAll('#ratesBody tr').forEach(tr=>{
+    tr.classList.remove('flash'); void tr.offsetWidth; tr.classList.add('flash');
+    setTimeout(()=>tr.classList.remove('flash'),600);
+  });
+});
+
+$('resetBtn').addEventListener('click',()=>{
+  if(!confirm('Reset all transaction history?'))return;
+  transactions=[];
+  localStorage.removeItem('fxdesk_txns');
+  Object.assign(rates,BASE_RATES); Object.assign(origRates,BASE_RATES);
+  renderHistory(); updateStats(); buildTable(); buildTicker(); fee=randFee(); updateResult();
+});
+
+$('themeBtn').addEventListener('click',()=>{
+  lightMode=!lightMode;
+  document.body.classList.toggle('light',lightMode);
+  $('themeBtn').textContent=lightMode?'🌙':'☀️';
+});
+
+setInterval(()=>{fee=randFee();updateResult();},15000);
+
+buildTicker(); buildTable(); updateResult(); renderHistory(); updateStats();
+</script>
+</body>
+</html>
